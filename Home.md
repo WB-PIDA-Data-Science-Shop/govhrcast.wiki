@@ -1,4 +1,4 @@
-# **govhrcast** Developer Manual
+# Developer Manual for the govhrcast engine
 
 This wiki is **developer-facing documentation for contributors** to
 govhrcast. It covers how the package is built and how to extend it safely.
