@@ -46,7 +46,7 @@ as part of marking a contract ended (exit, retirement, non-renewal).
 non-standard evaluation (NSE) — e.g. `dt[, .(total = sum(salary))]` — via
 `utils::globalVariables(c(...))`, organized into commented sections
 (personnel/contract columns, hiring, movement/promotions/transfers,
-retirement/pension, plotting, scenario/horizon).
+retirement/pension, plotting, scenario/horizon, allowances).
 
 **If you write new data.table code that references a column name as a bare
 symbol** (in `j`, in `by=`, inside `:=`, etc.) **and that name isn't

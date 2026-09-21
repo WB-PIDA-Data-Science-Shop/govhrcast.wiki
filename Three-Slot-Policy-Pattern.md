@@ -14,6 +14,12 @@ policy_params <- list(
 **Hiring does not use this shape.** See the note below for what it does
 instead — read that before assuming hiring follows anything on this page.
 
+**Allowance uses a close variant** — the same underlying `dispatch_param()`
+primitive, called twice with two *different* `group_cols`, rather than one
+`resolve_policy_table()` call resolving several parameters against one
+shared `group_cols`. See the allowance-specific note further down before
+assuming its `policy_params` shape is identical to retirement/exit/movement's.
+
 If you're writing anything that takes a policy parameter in retirement,
 exit, or movement, it should go through this pattern rather than inventing
 a new argument shape — the whole point is that those modules resolve
@@ -94,14 +100,41 @@ those three.
 > as a deliberate refactor, or keep documenting hiring's parameters
 > separately so a reader doesn't assume the three-slot rules apply.
 
+> **Allowance (`resolve_allowance_amounts()` in `allowance_core.R`) uses
+> `dispatch_param()` directly, twice, instead of one `resolve_policy_table()`
+> call.** The reason is that it has two conceptually separate parameters
+> that genuinely need *different* `group_cols`:
+>
+> - `amount` is resolved against `policy_params$group_cols` — typically
+>   including `allowance_type`, since the amount legitimately varies by
+>   type (and optionally by establishment, paygrade, etc.).
+> - `total_allowance_multiplier` is resolved against a *separate*
+>   `policy_params$multiplier_group_cols`, which must **not** include
+>   `allowance_type` — it scales a contract's total allowance uniformly
+>   across all its types, not per type.
+>
+> `resolve_policy_table()` resolves every parameter in `param_names` against
+> one shared `group_cols`, so it can't express "these two parameters vary by
+> different things" in one call — hence two direct `dispatch_param()` calls
+> instead. This is a legitimate extension of the pattern for a case with two
+> genuinely different dispatch dimensions, not a deviation like hiring's —
+> if you're adding a parameter to allowance and it should vary by the *same*
+> dimension as `amount`, add it to `group_cols`/`policy_table` as usual; if
+> it needs a different dimension, it needs its own `dispatch_param()` call
+> the way `total_allowance_multiplier` does.
+
 ## Where this shows up
 
 - `identify_eligibility()` (retirement_core.R) resolves `min_age`,
   `eligibility_type` per row this way.
 - `select_exits()`-style functions resolve `exit_rate`, `exit_multiplier`,
   `exit_strategy`, `active_types` from `policy_params`.
-- Movement resolves its rate/multiplier parameters identically. Hiring is
-  the exception described above — it does not appear in this list.
+- Movement resolves its rate/multiplier parameters identically.
+- `resolve_allowance_amounts()` (allowance_core.R) resolves `amount` and
+  `total_allowance_multiplier` this way, but via two direct
+  `dispatch_param()` calls rather than one `resolve_policy_table()` call —
+  see the callout above. Hiring is the one exception that doesn't appear in
+  this list at all — see below.
 
 ## Extending the pattern: adding a new parameter
 

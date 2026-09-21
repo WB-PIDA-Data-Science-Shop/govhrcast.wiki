@@ -67,8 +67,16 @@ the new function is internal. What still applies:
 ## 5c. Adding a new policy parameter to the three-slot pattern
 
 Extending an existing module's tunable parameters — e.g. adding a new
-typed parameter to a `policy_table`/`defaults` pair (this is the shape of
-work planned for the allowance module: flat vs. `pct_of_salary` typing).
+typed parameter to a `policy_table`/`defaults` pair. The allowance module
+is a completed example of the *flat*-amount version of this: `amount` in
+`resolve_allowance_amounts()`'s `policy_table`/`defaults` is a flat LCU
+figure per `group_cols × allowance_type`. A `pct_of_salary` variant
+(allowance as a fraction of the contract's own salary, so it grows
+automatically with COLA the way a flat scale wouldn't without its own
+`allowance_growth_rate`) was discussed during allowance development and
+deliberately deferred — a genuine follow-on for whoever picks this up
+next, not yet started. See [Allowance](Architecture-Overview#allowance)
+for the module this would extend.
 
 1. Decide the parameter's default value and document it in the relevant
    `defaults` argument of the module's `simulate_*()` roxygen.

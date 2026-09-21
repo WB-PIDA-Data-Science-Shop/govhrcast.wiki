@@ -10,7 +10,7 @@ govhrcast. It covers how the package is built and how to extend it safely.
 
 1. [Simulation Process](Simulation-Process) — what actually happens when a
    simulation runs, in plain language, before any code.
-2. [Architecture Overview](Architecture-Overview) — the five-module
+2. [Architecture Overview](Architecture-Overview) — the six-module
    lifecycle, the `*_core.R`/`*_update.R` split, `simulate_horizon()` and
    the `horizon` class.
 3. [Three-Slot Policy Pattern](Three-Slot-Policy-Pattern) — `group_cols` /
@@ -22,7 +22,8 @@ govhrcast. It covers how the package is built and how to extend it safely.
 6. [Types of Contributions](Types-of-Contributions) — start here if you
    know what change you want to make but not how to structure it.
 7. [Testing and Contribution Workflow](Testing-and-Contribution-Workflow) —
-   currently a stub, pending test files.
+   test file organization, fixture conventions, and what a PR needs before
+   review.
 
 ## Quick orientation
 

@@ -45,10 +45,28 @@ It does **not** check that the specific parameters your module needs
 
 Each module has one `check_*_inputs()` function
 (`check_retirement_inputs()`, `check_hiring_inputs()`,
-`check_movement_inputs()`, and the equivalent for exit) that is called at
+`check_movement_inputs()`, `check_allowance_inputs()`) that is called at
 the very start of the module's `simulate_*()` entry point, before any
 computation begins. It composes Tier 1 validators plus module-specific
 domain rules into one gate.
+
+**Exit is the exception.** There is no `check_exit_inputs()` anywhere in
+the codebase — `exit_core.R` relies on `resolve_policy_table()`'s own
+internal checks instead of a dedicated upfront gate. (An earlier version of
+this page implied exit had "the equivalent" of the other three — it
+doesn't; see [Architecture Overview](Architecture-Overview)'s Exit section
+for the same gap noted there.) If you're touching exit, this is either a
+real gap worth closing or there's an undocumented reason it was left out —
+worth confirming before assuming either way.
+
+`check_allowance_inputs()` follows the same shape as the other three:
+called first thing in `simulate_allowances()`, and — since `policy_params`
+here can also carry `multiplier_group_cols`/`multiplier_policy_table`
+alongside the usual `group_cols`/`policy_table` (see
+[Three-Slot Policy Pattern](Three-Slot-Policy-Pattern) for why) — it
+validates that second pair with the same NULL/NULL consistency rule
+`validate_policy_table()` applies to the first, plus that
+`multiplier_group_cols` never includes `allowance_type`.
 
 `check_retirement_inputs()` is the fullest example and a good template.
 Beyond the generic checks (non-empty tables, valid `ref_date`,

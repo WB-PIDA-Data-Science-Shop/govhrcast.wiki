@@ -21,7 +21,7 @@ the pay scale all carry forward.
 
 ## What happens inside one period
 
-Six things happen, always in the same order, because each step depends on
+Seven things happen, always in the same order, because each step depends on
 the workforce as it stood after the step before it:
 
 ```mermaid
@@ -30,9 +30,10 @@ flowchart TD
     B["Retirement<br/>remove retirees, record their pensions"] --> C
     C["Exit<br/>remove other leavers (resignation, dismissal, non-renewal)"] --> D
     D["Movement<br/>apply promotions & transfers"] --> E
-    E["Hiring<br/>fill vacancies with new hires"] --> F
+    E["Hiring<br/>fill vacancies with new hires"] --> EA
+    EA["Allowances<br/>assign each active contract its allowance(s), from the current scale"] --> F
     F["Aging<br/>everyone still active gets a year older / more tenure"] --> G
-    G["COLA<br/>rescale the pay table & salaries for the period"] --> H
+    G["COLA<br/>rescale the pay table & salaries — and the allowance scale — for the period"] --> H
     H["Snapshot B<br/>record ending wage bill & headcount"]
     H -.->|"next period starts here"| A
 ```
@@ -55,6 +56,19 @@ A few things worth internalizing about this order:
   Movement and hiring both look up salaries from the pay scale as it
   stood *before* this period's COLA adjustment — the raise shows up
   starting next period, not retroactively within the period it's applied.
+- **Allowances are assigned after hiring, so a new hire or a mover gets an
+  allowance matching the group they actually end up in this period** — not
+  the group they were in before movement ran. Unlike salary, an allowance
+  is *recomputed from the current scale for every active contract, every
+  period* — it isn't set once at hire and then just grown. That's why a
+  targeted change to the allowance scale (e.g. "raise hazard pay 20% at
+  establishment X") reaches everyone currently receiving it immediately,
+  including people who've been in that job for years — whereas the
+  equivalent change to the salary scale only reaches new hires and movers
+  going forward. Allowance growth (`allowance_growth_rate`) only touches
+  the *scale* at the COLA step, not amounts already written for this
+  period — so a period's starting allowance cost is exactly what was last
+  assigned, not that figure re-grown.
 
 ## The pensioner register isn't part of the wage bill
 
@@ -73,6 +87,30 @@ If you're looking at simulation output and the wage bill drops sharply in
 a period with a lot of retirements, that's expected — the departing
 salaries left the wage bill, and their pensions live somewhere else
 entirely.
+
+## Allowances are part of the wage bill — unlike pensions
+
+This is the opposite convention from the pensioner register above, and it's
+easy to conflate the two if you only remember "extra ledger, kept separate":
+
+- **`wage_bill_start`/`wage_bill_end` stay salary-only**, exactly as before
+  allowance modeling existed. Nothing about allowance being active changes
+  what these two columns mean — this is what keeps every pre-existing test
+  and invariant unaffected by turning allowance modeling on.
+- **`total_wage_bill_start`/`total_wage_bill_end`** are the real combined
+  fiscal picture — `wage_bill_* + allowance_cost_*` — because unlike a
+  pension (paid to someone no longer working), an allowance genuinely is
+  part of what the government pays its current workforce.
+
+**This makes it your responsibility to avoid double-counting**, and the
+package can't safely detect the mistake for you: if `salary_col` is a gross
+figure that already includes old lump-sum allowances (common in raw HRMIS
+extracts — `gross_salary_lcu ≈ base_salary_lcu + allowance_lcu` in the
+bundled Brazil data), then turning on allowance modeling and reading
+`total_wage_bill_end` counts those old allowances twice — once already
+folded into the gross salary, once again from the new allowance ledger.
+Use a *base* salary column (e.g. `base_salary_lcu`) as `salary_col`
+whenever allowance modeling is active.
 
 ## Comparing policies: horizons are run one at a time
 
